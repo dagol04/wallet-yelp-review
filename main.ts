@@ -21,11 +21,11 @@ interface Candidate {
 
 const CANDIDATES: Candidate[] = [
   {
-    line: "★☆☆☆☆ Worst Airbnb guest ever: his salary checks in on the 1st, is gone by the 3rd, and I'm left cleaning up receipts, a gym card unused since January, and one foreign coin as a tip.",
+    line: "★☆☆☆☆ Worst Airbnb guest ever: his salary checks in on the 1st, vanishes by the 3rd, and leaves me to clean up — receipts, a gym card unused since January, one foreign coin for a tip.",
     angle: "salary as a short-stay guest; wallet as the host stuck with the mess",
   },
   {
-    line: "★☆☆☆☆ Fourteen loyalty cards live in me and he's loyal to none of them; the coffee one has been two stamps from a free latte since 2023. I carry his intentions, he carries me empty.",
+    line: "★☆☆☆☆ Fourteen loyalty cards live in me; he's loyal to none. The coffee card has been two stamps from free since 2023. I carry all his intentions. He carries me empty.",
     angle: "loyalty cards as evidence; intentions vs. emptiness",
   },
   {
@@ -116,6 +116,19 @@ function scoreCandidate(candidate: Candidate): number {
   if (len >= 140 && len <= 190) score += 10;
   else if (len >= 110 && len < 140) score += 4;
   if (len > MAX_CHARS) score -= 1000;
+
+  // The landing: a short final sentence hits harder than a trailing
+  // clause. Count the words after the last sentence break before the end.
+  const sentences = line.replace(/[.!?]+$/, "").split(/[.!?]\s+/);
+  const lastSentence = sentences[sentences.length - 1] ?? "";
+  const lastWords = lastSentence.split(/\s+/).filter(Boolean).length;
+  if (sentences.length > 1 && lastWords <= 5) score += 12;
+  else if (sentences.length > 1 && lastWords <= 8) score += 6;
+
+  // Filler words blunt a one-liner; every character has to earn its place.
+  for (const filler of ["apparently", "somehow", "just ", "really", "very "]) {
+    if (line.toLowerCase().includes(filler)) score -= 3;
+  }
 
   // Penalise field clichés hard.
   const lower = line.toLowerCase();
